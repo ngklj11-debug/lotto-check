@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/ocr/
+test-results/
+playwright-report/
+*.local
+*.tmp
+# 실제 복권 사진과 백업 파일은 저장소에 올리지 않는다
+/private/
+lotto-check-backup*.json
+lotto-check*.csv
