@@ -11,7 +11,7 @@ writeFileSync(video, Buffer.concat([frame, frame]));
 
 test.use({
   serviceWorkers: 'block',
-  launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${video}`] },
+  launchOptions: { ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : { channel: 'chromium' }), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${video}`] },
 });
 
 test('카메라로 QR을 읽고 같은 용지는 한 번만 담는다', async ({ page }) => {
