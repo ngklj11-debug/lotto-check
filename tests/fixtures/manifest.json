@@ -1,0 +1,734 @@
+[
+ {
+  "name": "qr-normal",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-second",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-rotated",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-tilted",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-blurry",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-dark",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qr-damaged",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-normal",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-second",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-tilted",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-upside-down",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-sideways",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-shadow",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-qr-broken",
+  "round": 1254,
+  "amount": 2000,
+  "games": [
+   {
+    "mode": "manual",
+    "numbers": [
+     5,
+     10,
+     20,
+     29,
+     33,
+     39
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     24,
+     33,
+     36,
+     39,
+     40,
+     42
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ocr-no-edge",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     3,
+     8,
+     17,
+     26,
+     35,
+     41
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     1,
+     7,
+     12,
+     23,
+     31,
+     45
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     4,
+     14,
+     16,
+     23,
+     27,
+     31
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     11,
+     19,
+     28,
+     36,
+     44
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,89 @@
+name: 테스트 및 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 추첨은 토요일 20:35(KST). 시각은 UTC 기준
+    - cron: '10,40 12 * * 6'
+    - cron: '20 13 * * 6'
+    - cron: '20 14 * * 6'
+    - cron: '20 0,6 * * 0'
+    - cron: '20 0 * * 1'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: 당첨번호 갱신
+        run: node scripts/update-draws.mjs
+        # 받지 못해도 기존 데이터로 배포를 계속한다
+        continue-on-error: true
+      - name: 변경분 저장
+        id: commit
+        run: |
+          if git diff --quiet -- public/data/draws.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "data: 당첨번호 갱신" -- public/data/draws.json
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: data
+    # 예약 실행은 새 회차가 있을 때만 배포한다
+    if: github.event_name != 'schedule' || needs.data.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.data.outputs.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # 당첨번호만 바뀐 예약 배포는 브라우저 시험을 건너뛰어 결과가 늦지 않게 한다
+      - if: github.event_name != 'schedule'
+        run: npx playwright install --with-deps chromium && npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
