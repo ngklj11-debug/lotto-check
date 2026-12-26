@@ -160,7 +160,7 @@ export function Settings() {
           <button
             class="btn btn-quiet-danger"
             onClick={async () => {
-              if (!(await confirmDialog({ title: '모든 기록을 지울까요?', body: `복권 ${tickets.length}장과 사진이 모두 지워지며 되돌릴 수 없습니다.`, action: '모두 지우기', danger: true, typeToConfirm: '초기화' }))) return;
+              if (!(await confirmDialog({ title: '모든 기록을 지울까요?', body: `복권 ${tickets.length}장, 사진, 저장한 번호가 모두 지워지며 되돌릴 수 없습니다.`, action: '모두 지우기', danger: true, typeToConfirm: '초기화' }))) return;
               await clearAll();
               toast('모든 기록을 지웠습니다');
             }}

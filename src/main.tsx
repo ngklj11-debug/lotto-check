@@ -5,6 +5,7 @@ import { Box } from './pages/Box';
 import { CameraScan } from './pages/CameraScan';
 import { Draws } from './pages/Draws';
 import { Home } from './pages/Home';
+import { Pick } from './pages/Pick';
 import { ManualEntry, Scan } from './pages/Scan';
 import { Settings } from './pages/Settings';
 import { Stats } from './pages/Stats';
@@ -24,7 +25,7 @@ const TABS = [
   ['stats', '통계', ChartNoAxesColumn],
   ['settings', '설정', Gear],
 ] as const;
-const PARENT: Record<string, string> = { draws: 'home', ticket: 'box', '': 'home' };
+const PARENT: Record<string, string> = { draws: 'home', pick: 'home', ticket: 'box', '': 'home' };
 
 function Screen({ route: [name, a, b] }: { route: string[] }) {
   if (name === 'scan') return a === 'camera' ? <CameraScan /> : a === 'manual' ? <ManualEntry /> : <Scan />;
@@ -32,6 +33,7 @@ function Screen({ route: [name, a, b] }: { route: string[] }) {
   if (name === 'ticket') return <TicketDetail key={a} id={a ?? ''} />;
   if (name === 'stats') return <Stats />;
   if (name === 'settings') return <Settings />;
+  if (name === 'pick') return <Pick />;
   if (name === 'draws') return <Draws round={a} />;
   return <Home />;
 }

@@ -433,7 +433,8 @@ input[role='switch']:disabled {
   text-decoration: none;
 }
 .mine strong,
-.row-link strong {
+.row-link strong,
+.row-link .end {
   margin-left: auto;
 }
 .mine-won strong {
@@ -693,6 +694,42 @@ summary {
 }
 .freq-cell.top strong {
   color: var(--accent);
+}
+.pick-grid {
+  padding: 12px 0;
+}
+.pick {
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+.pick.include {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.pick.exclude {
+  background: var(--raised);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.made {
+  display: grid;
+  gap: 8px;
+}
+.made-game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 340px;
+}
+.made .ball {
+  width: 38px;
+  font-size: 16px;
 }
 .stepper {
   display: flex;

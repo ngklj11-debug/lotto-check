@@ -9,6 +9,21 @@ export const emptyGame = (mode: GameMode = 'manual'): DraftGame => ({ mode, numb
 
 export const emptyDraft = (): ScanDraft => ({ source: 'manual', round: upcomingRound(), roundUncertain: false, games: [emptyGame()], amount: 1000, serial: null });
 
+let prefill: number[][] | null = null;
+
+/** 생성한 번호를 직접 입력 화면에 미리 채운다 */
+export function prefillManual(games: number[][]): void {
+  prefill = games;
+}
+
+export function initialManualDraft(): ScanDraft {
+  const games = prefill;
+  prefill = null;
+  if (!games) return emptyDraft();
+  const round = upcomingRound();
+  return { ...emptyDraft(), round, games: games.map((numbers) => ({ ...emptyGame(), numbers: [...numbers] })), amount: defaultAmount(round, games.length) };
+}
+
 export function draftFromTicket(t: TicketDraft): ScanDraft {
   return { ...t, roundUncertain: false, games: t.games.map((g) => ({ mode: g.mode, numbers: [...g.numbers], uncertain: Array(6).fill(false) })) };
 }

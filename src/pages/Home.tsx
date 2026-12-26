@@ -1,4 +1,4 @@
-import { ChevronRight, Images, ScanQrCode } from 'lucide-preact';
+import { ChevronRight, Dices, Images, ScanQrCode } from 'lucide-preact';
 import { drawTime, lastDrawnRound, upcomingRound } from '../core/lotto';
 import { isSettled, summarize } from '../core/stats';
 import { refreshDraws, useApp } from '../state/app';
@@ -75,6 +75,12 @@ export function Home() {
           사진 등록
         </PhotoButton>
       </section>
+
+      <a class="row-link" href="#/pick">
+        <Dices size={20} strokeWidth={1.75} aria-hidden="true" />
+        <span>번호 생성</span>
+        <ChevronRight class="end" size={18} strokeWidth={1.75} aria-hidden="true" />
+      </a>
 
       <a class="next" href="#/box/state/waiting">
         <span class="next-label">{next}회 추첨까지</span>

@@ -181,3 +181,59 @@ test('테마 선택이 다시 열어도 유지된다', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(20, 20, 21)');
 });
+
+test('번호를 만들고 저장한 뒤 구매한 복권으로 등록한다', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: '번호 생성' }).click();
+  await page.getByRole('radio', { name: '2', exact: true }).click();
+  await page.getByText('포함·제외할 번호').click();
+  await page.getByRole('button', { name: '7번' , exact: true }).click();
+  await page.getByRole('button', { name: '8번', exact: true }).dblclick();
+  await expect(page.getByText('포함 1, 제외 1')).toBeVisible();
+  await page.getByRole('button', { name: '번호 만들기' }).click();
+  const rows = page.getByTestId('made').locator('.made-game');
+  await expect(rows).toHaveCount(2);
+  const numbers = await rows.locator('.ball').allTextContents();
+  expect(numbers).toHaveLength(12);
+  expect(numbers.filter((n) => n === '7')).toHaveLength(2);
+  expect(numbers).not.toContain('8');
+  await page.getByRole('button', { name: '이 번호 저장' }).click();
+  await page.reload();
+  await expect(page.getByTestId('saved-pick').locator('.ball')).toHaveText(numbers);
+  await page.getByRole('button', { name: '구매한 복권으로 등록' }).click();
+  await expect(page.getByTestId('round')).toHaveValue('1256');
+  await expect(page.getByTestId('amount')).toHaveValue('2000');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByTestId('slip').locator('.num')).toHaveText(numbers.map((n) => n.padStart(2, '0')));
+});
+
+test('1.0.0에서 저장한 기록이 새 버전에서도 남는다', async ({ page }) => {
+  await open(page);
+  await addManually(page, 1255, [WIN]);
+  // 저장소를 1.0.0 구조(번호 저장 표가 없는 버전 1)로 되돌린 뒤 새 버전으로 연다
+  await page.goto('./theme.js');
+  await page.evaluate(async () => {
+    const wait = <T,>(r: IDBRequest<T>) => new Promise<T>((ok, no) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => no(r.error))));
+    const now = await wait(indexedDB.open('lotto-check'));
+    const tickets = await wait(now.transaction('tickets').objectStore('tickets').getAll());
+    now.close();
+    await wait(indexedDB.deleteDatabase('lotto-check'));
+    const request = indexedDB.open('lotto-check', 10);
+    request.onupgradeneeded = () => {
+      const old = request.result;
+      const store = old.createObjectStore('tickets', { keyPath: 'id' });
+      for (const name of ['round', 'key', 'createdAt']) store.createIndex(name, name);
+      old.createObjectStore('photos', { keyPath: 'id' });
+      old.createObjectStore('manualDraws', { keyPath: 'round' });
+      old.createObjectStore('meta', { keyPath: 'key' });
+      for (const t of tickets) store.add(t);
+    };
+    (await wait(request)).close();
+  });
+  await page.goto('./#/box');
+  await expect(page.getByTestId('slip')).toContainText('1255회');
+  await page.goto('./#/pick');
+  await page.getByRole('button', { name: '번호 만들기' }).click();
+  await page.getByRole('button', { name: '이 번호 저장' }).click();
+  await expect(page.getByTestId('saved-pick')).toHaveCount(1);
+});

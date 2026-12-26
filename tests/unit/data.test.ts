@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseBackup } from '../../src/core/backup';
 import { toCsv } from '../../src/core/csv';
 import { parseDrawFile } from '../../src/core/draws';
-import { drawDate } from '../../src/core/lotto';
+import { generateGame, generateGames } from '../../src/core/generate';
+import { drawDate, isValidGame } from '../../src/core/lotto';
 import { bucketize, judgeAll, numberFrequency, summarize } from '../../src/core/stats';
 import { createTicket, type TicketDraft } from '../../src/core/ticket';
 import { db } from '../../src/data/db';
@@ -87,12 +88,15 @@ describe('백업과 복원', () => {
     await addTicket(draft(1255, [WIN, LOSE], '111'), null);
     await addTicket(draft(1254, [LOSE], '222'), null);
     await db.manualDraws.put({ round: 1256, numbers: [1, 2, 3, 4, 5, 6], bonus: 7 });
+    const pick = { id: 'p1', createdAt: 1, games: [[1, 2, 3, 4, 5, 6]] };
+    await db.picks.put(pick);
     const before = await db.tickets.orderBy('id').toArray();
     const text = await exportBackup(false);
     await clearAll();
     expect(await restoreBackup(parseBackup(text), 'merge')).toEqual({ added: 2, existing: 0 });
     expect(await db.tickets.orderBy('id').toArray()).toEqual(before);
     expect(await db.manualDraws.count()).toBe(1);
+    expect(await db.picks.toArray()).toEqual([pick]);
     expect(await restoreBackup(parseBackup(text), 'merge')).toEqual({ added: 0, existing: 2 });
   });
   it('교체는 지금 기록을 지우고, 추가는 남긴다', async () => {
@@ -104,6 +108,9 @@ describe('백업과 복원', () => {
     expect(await db.tickets.count()).toBe(2);
     await restoreBackup(parseBackup(text), 'replace');
     expect((await db.tickets.toArray()).map((t) => t.round)).toEqual([1255]);
+  });
+  it('번호 저장 기능이 없던 1.0.0 백업도 읽는다', () => {
+    expect(parseBackup('{"app":"lotto-check","version":1,"tickets":[],"manualDraws":[],"photos":[]}')).toMatchObject({ picks: [], skipped: 0 });
   });
   it('다른 파일과 깨진 항목을 거른다', () => {
     expect(() => parseBackup('{')).toThrow('읽을 수 없습니다');
@@ -167,5 +174,30 @@ describe('당첨번호 수집 스크립트', () => {
     expect(draws.size).toBeGreaterThanOrEqual(1255);
     expect(draws.get(1255)).toMatchObject({ numbers: WIN, bonus: 27 });
     expect(drawDate(draws.size) <= new Date().toISOString().slice(0, 10)).toBe(true);
+  });
+});
+
+describe('번호 생성', () => {
+  it('항상 유효한 번호 6개를 만든다', () => {
+    for (let i = 0; i < 2000; i++) expect(isValidGame(generateGame()!)).toBe(true);
+  });
+  it('포함과 제외를 지킨다', () => {
+    const exclude = Array.from({ length: 30 }, (_, i) => i + 10);
+    for (let i = 0; i < 200; i++) {
+      const g = generateGame([3, 7], exclude)!;
+      expect(g).toEqual(expect.arrayContaining([3, 7]));
+      expect(g.some((n) => exclude.includes(n))).toBe(false);
+    }
+  });
+  it('조건이 좁으면 가능한 만큼만, 불가능하면 만들지 않는다', () => {
+    const only = (keep: number[]) => Array.from({ length: 45 }, (_, i) => i + 1).filter((n) => !keep.includes(n));
+    expect(generateGames(5, [], only([1, 2, 3, 4, 5, 6]))).toEqual([[1, 2, 3, 4, 5, 6]]);
+    expect(generateGames(5, [], only([1, 2, 3, 4, 5]))).toEqual([]);
+    expect(new Set(generateGames(5).map(String)).size).toBe(5);
+  });
+  it('번호가 고르게 나온다', () => {
+    const f = numberFrequency(Array.from({ length: 45_000 }, () => generateGame()!));
+    // 기대값 6000, 표준편차 약 72. 6배를 넘으면 치우친 것으로 본다
+    for (const c of f) expect(Math.abs(c - 6000)).toBeLessThan(432);
   });
 });

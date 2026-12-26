@@ -3,7 +3,7 @@ import { addManually, cards, open, upload } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
-const ROUTES = ['home', 'scan', 'scan/manual', 'box', 'stats', 'settings', 'draws/1255'];
+const ROUTES = ['home', 'scan', 'scan/manual', 'box', 'stats', 'settings', 'draws/1255', 'pick'];
 
 for (const [width, height] of [[320, 568], [360, 740], [412, 915], [844, 390], [768, 1024], [1280, 800]]) {
   test(`화면 잘림 없음: ${width}x${height}`, async ({ page }, info) => {
@@ -17,6 +17,10 @@ for (const [width, height] of [[320, 568], [360, 740], [412, 915], [844, 390], [
     await page.goto('./#/scan');
     await upload(page, ['qr-second']);
     await expect(cards(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+    await page.goto('./#/pick');
+    await page.getByText('포함·제외할 번호').click();
+    await page.getByRole('button', { name: '번호 만들기' }).click();
+    await page.getByRole('button', { name: '이 번호 저장' }).click();
     for (const route of ROUTES) {
       await page.goto(`./#/${route}`);
       await page.waitForTimeout(route === 'stats' ? 500 : 100);

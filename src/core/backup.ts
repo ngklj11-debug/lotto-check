@@ -7,6 +7,13 @@ export interface ManualDraw {
   bonus: number;
 }
 
+/** 번호 생성기로 만들어 저장한 번호 */
+export interface Pick {
+  id: string;
+  createdAt: number;
+  games: number[][];
+}
+
 export interface BackupPhoto {
   id: string;
   /** data:image/jpeg;base64,... */
@@ -20,18 +27,28 @@ export interface BackupFile {
   tickets: Ticket[];
   manualDraws: ManualDraw[];
   photos: BackupPhoto[];
+  /** 1.1.0부터 추가. 이전 백업에는 없다 */
+  picks?: Pick[];
 }
 
 export interface ParsedBackup {
   tickets: Ticket[];
   manualDraws: ManualDraw[];
   photos: BackupPhoto[];
+  picks: Pick[];
   /** 형식이 어긋나 건너뛴 항목 수 */
   skipped: number;
 }
 
-export function buildBackup(tickets: Ticket[], manualDraws: ManualDraw[], photos: BackupPhoto[], now = new Date()): BackupFile {
-  return { app: 'lotto-check', version: 1, exportedAt: now.toISOString(), tickets, manualDraws, photos };
+export function buildBackup(tickets: Ticket[], manualDraws: ManualDraw[], photos: BackupPhoto[], picks: Pick[], now = new Date()): BackupFile {
+  return { app: 'lotto-check', version: 1, exportedAt: now.toISOString(), tickets, manualDraws, photos, picks };
+}
+
+function sanitizePick(value: unknown): Pick | null {
+  const v = value as Partial<Pick> | null;
+  if (!v || typeof v.id !== 'string' || !/^[\w-]{1,64}$/.test(v.id) || !Number.isFinite(v.createdAt)) return null;
+  if (!Array.isArray(v.games) || !v.games.length || v.games.length > 5 || !v.games.every((g) => Array.isArray(g) && isValidGame(g))) return null;
+  return { id: v.id, createdAt: v.createdAt!, games: v.games.map((g) => [...g]) };
 }
 
 export function sanitizeManualDraw(value: unknown): ManualDraw | null {
@@ -57,7 +74,8 @@ export function parseBackup(text: string): ParsedBackup {
   const photos = (Array.isArray(json.photos) ? json.photos : []).map((p) =>
     p && typeof p.id === 'string' && /^[\w-]{1,64}$/.test(p.id) && typeof p.data === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.data) ? { id: p.id, data: p.data } : null,
   );
+  const picks = (Array.isArray(json.picks) ? json.picks : []).map(sanitizePick);
   const present = <T,>(list: (T | null)[]) => list.filter((x): x is T => x !== null);
-  const result = { tickets: present(tickets), manualDraws: present(manualDraws), photos: present(photos) };
-  return { ...result, skipped: tickets.length + manualDraws.length + photos.length - result.tickets.length - result.manualDraws.length - result.photos.length };
+  const result = { tickets: present(tickets), manualDraws: present(manualDraws), photos: present(photos), picks: present(picks) };
+  return { ...result, skipped: tickets.length + manualDraws.length + photos.length + picks.length - result.tickets.length - result.manualDraws.length - result.photos.length - result.picks.length };
 }

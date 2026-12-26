@@ -7,7 +7,7 @@ import { useApp } from '../state/app';
 import { toast } from '../state/feedback';
 import { go } from '../state/route';
 import { enqueueFiles, photoOf, removeItem, retry, setDraft, useQueue, type ScanItem } from '../state/scanQueue';
-import { DraftEditor, emptyDraft, finalize, hasUncertain } from '../ui/DraftEditor';
+import { DraftEditor, emptyDraft, finalize, hasUncertain, initialManualDraft } from '../ui/DraftEditor';
 import { Page } from '../ui/parts';
 import { PhotoButton } from '../ui/PhotoButtons';
 
@@ -158,7 +158,7 @@ function QueueCard({ item, duplicate, canSave, saving, onSave }: { item: ScanIte
 }
 
 export function ManualEntry() {
-  const [draft, setLocal] = useState(emptyDraft);
+  const [draft, setLocal] = useState(initialManualDraft);
   const { tickets } = useApp();
   const final = finalize(draft);
   const duplicate = final ? duplicateKind(final, tickets) : null;

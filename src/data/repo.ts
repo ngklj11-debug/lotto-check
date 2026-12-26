@@ -49,12 +49,12 @@ function fromDataUrl(data: string): Blob {
 }
 
 export async function exportBackup(includePhotos: boolean): Promise<string> {
-  const [tickets, manualDraws] = await Promise.all([db.tickets.toArray(), db.manualDraws.toArray()]);
+  const [tickets, manualDraws, picks] = await Promise.all([db.tickets.toArray(), db.manualDraws.toArray(), db.picks.toArray()]);
   const photos: BackupPhoto[] = [];
   if (includePhotos) {
     for (const row of await db.photos.toArray()) photos.push({ id: row.id, data: await toDataUrl(row.blob) });
   }
-  return JSON.stringify(buildBackup(tickets, manualDraws, photos));
+  return JSON.stringify(buildBackup(tickets, manualDraws, photos, picks));
 }
 
 export interface RestoreResult {
@@ -66,8 +66,8 @@ export interface RestoreResult {
 export async function restoreBackup(backup: ParsedBackup, mode: 'merge' | 'replace'): Promise<RestoreResult> {
   const photos = backup.photos.map((p) => ({ id: p.id, blob: fromDataUrl(p.data) }));
   const photoIds = new Set(photos.map((p) => p.id));
-  return db.transaction('rw', db.tickets, db.photos, db.manualDraws, async () => {
-    if (mode === 'replace') await Promise.all([db.tickets.clear(), db.photos.clear(), db.manualDraws.clear()]);
+  return db.transaction('rw', db.tickets, db.photos, db.manualDraws, db.picks, async () => {
+    if (mode === 'replace') await Promise.all([db.tickets.clear(), db.photos.clear(), db.manualDraws.clear(), db.picks.clear()]);
     const current = await db.tickets.toArray();
     const ids = new Set(current.map((t) => t.id));
     const fresh = backup.tickets.filter((t) => !ids.has(t.id) && duplicateKind(t, current) !== 'same').map((t) => (t.photoId && !photoIds.has(t.photoId) ? { ...t, photoId: null } : t));
@@ -75,6 +75,7 @@ export async function restoreBackup(backup: ParsedBackup, mode: 'merge' | 'repla
     await db.tickets.bulkPut(fresh);
     await db.photos.bulkPut(photos.filter((p) => wanted.has(p.id)));
     await db.manualDraws.bulkPut(backup.manualDraws);
+    await db.picks.bulkPut(backup.picks);
     return { added: fresh.length, existing: backup.tickets.length - fresh.length };
   });
 }
@@ -84,7 +85,7 @@ export async function saveManualDraw(draw: ManualDraw): Promise<void> {
 }
 
 export async function clearAll(): Promise<void> {
-  await db.transaction('rw', db.tickets, db.photos, db.manualDraws, async () => {
-    await Promise.all([db.tickets.clear(), db.photos.clear(), db.manualDraws.clear()]);
+  await db.transaction('rw', db.tickets, db.photos, db.manualDraws, db.picks, async () => {
+    await Promise.all([db.tickets.clear(), db.photos.clear(), db.manualDraws.clear(), db.picks.clear()]);
   });
 }
