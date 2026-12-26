@@ -198,6 +198,8 @@ test('번호를 만들고 저장한 뒤 구매한 복권으로 등록한다', as
   expect(numbers.filter((n) => n === '7')).toHaveLength(2);
   expect(numbers).not.toContain('8');
   await page.getByRole('button', { name: '이 번호 저장' }).click();
+  // 저장이 끝나 화면에 나타난 뒤 다시 열어 남아 있는지 본다
+  await expect(page.getByTestId('saved-pick')).toHaveCount(1);
   await page.reload();
   await expect(page.getByTestId('saved-pick').locator('.ball')).toHaveText(numbers);
   await page.getByRole('button', { name: '구매한 복권으로 등록' }).click();
