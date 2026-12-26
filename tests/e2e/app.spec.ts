@@ -223,6 +223,26 @@ test('생성 방식 다섯 가지를 모두 쓸 수 있다', async ({ page }) =>
   expect(new Set(last).size).toBe(30);
 });
 
+test('홀짝 비율과 합계 범위로 번호를 만든다', async ({ page }) => {
+  await open(page, 'pick');
+  await page.getByText('홀짝·합계 조건').click();
+  await page.getByLabel('홀짝 비율').selectOption('2');
+  await page.getByLabel('합계 최소').fill('120');
+  await page.getByLabel('합계 최대').fill('130');
+  await page.getByRole('button', { name: '번호 만들기' }).click();
+  await expect(page.locator('.made-game')).toHaveCount(5);
+  for (const row of await page.locator('.made-game').all()) {
+    const numbers = (await row.locator('.ball').allTextContents()).map(Number);
+    const sum = numbers.reduce((a, b) => a + b, 0);
+    expect(numbers.filter((n) => n % 2)).toHaveLength(2);
+    expect(sum).toBeGreaterThanOrEqual(120);
+    expect(sum).toBeLessThanOrEqual(130);
+  }
+  await page.getByLabel('합계 최소').fill('200');
+  await page.getByRole('button', { name: '다시 만들기' }).click();
+  await expect(page.getByText('작은 수부터 입력하세요')).toBeVisible();
+});
+
 test('번호 생성은 넓은 화면의 왼쪽 메뉴에 나온다', async ({ page }) => {
   const menu = page.getByRole('navigation', { name: '주 메뉴' });
   await page.setViewportSize({ width: 1280, height: 800 });

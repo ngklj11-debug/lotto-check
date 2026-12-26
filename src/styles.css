@@ -715,6 +715,14 @@ summary {
   flex: 0 0 auto;
   padding: 0 12px;
 }
+.pick-rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pick-rules .field:first-child {
+  grid-column: 1 / -1;
+}
 .pick-grid {
   padding: 12px 0;
 }

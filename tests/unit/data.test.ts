@@ -198,7 +198,7 @@ describe('번호 생성', () => {
     expect(isBalanced([1, 2, 3, 4, 5, 6])).toBe(false);
     expect(isBalanced([1, 3, 15, 27, 33, 45])).toBe(false);
     expect(isBalanced([4, 11, 18, 27, 36, 43])).toBe(true);
-    for (let i = 0; i < 200; i++) expect(make({ method: 'balanced' }).every(isBalanced)).toBe(true);
+    for (let i = 0; i < 200; i++) expect(make({ method: 'balanced' }).every((g) => isBalanced(g))).toBe(true);
   });
   it.each([['frequent', -1], ['rare', 1]] as const)('%s: 후보 20개 밖의 번호를 쓰지 않는다', (method, sign) => {
     const limit = [...counts].sort((a, b) => sign * (a - b))[POOL_SIZE - 1];
@@ -213,6 +213,53 @@ describe('번호 생성', () => {
     expect(make({ exclude: without([1, 2, 3, 4, 5]) })).toEqual([]);
     expect(make({ method: 'balanced', include: [1, 3, 5, 7, 9] })).toEqual([]);
     expect(make({ method: 'frequent', recentCounts: undefined })).toEqual([]);
+  });
+  const oddOf = (g: number[]) => g.filter((n) => n % 2).length;
+  const sumOf = (g: number[]) => g.reduce((a, b) => a + b, 0);
+  it.each(METHODS.map(([m]) => m))('%s: 홀짝과 합계 조건을 지킨다', (method) => {
+    for (const odd of [2, 3, 4]) {
+      const made = make({ method, odd, sum: [100, 170], include: [10] });
+      expect(made.length).toBeGreaterThan(0);
+      for (const g of made) {
+        expect(isValidGame(g)).toBe(true);
+        expect(g).toContain(10);
+        expect(oddOf(g)).toBe(odd);
+        expect(sumOf(g)).toBeGreaterThanOrEqual(100);
+        expect(sumOf(g)).toBeLessThanOrEqual(170);
+      }
+    }
+  });
+  it('홀짝 조건은 0개부터 6개까지 쓰고, 고르게 방식에서도 우선한다', () => {
+    for (let odd = 0; odd <= 6; odd++) {
+      for (const method of ['random', 'balanced'] as const) {
+        const made = make({ method, odd });
+        expect(made).toHaveLength(5);
+        expect(made.every((g) => oddOf(g) === odd)).toBe(true);
+      }
+    }
+  });
+  it('합계의 양 끝은 가능한 조합만 만들고, 맞는 조합이 없으면 만들지 않는다', () => {
+    expect(make({ sum: [21, 21] })).toEqual([[1, 2, 3, 4, 5, 6]]);
+    expect(make({ sum: [255, 255] })).toEqual([[40, 41, 42, 43, 44, 45]]);
+    expect(make({ sum: [21, 21], odd: 2 })).toEqual([]);
+    expect(make({ odd: 0, include: [1] })).toEqual([]);
+  });
+  it('조건에 맞는 모든 조합이 고르게 나온다', () => {
+    const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const all: string[] = [];
+    for (let bits = 0; bits < 1024; bits++) {
+      const g = pool.filter((_, i) => bits & (1 << i));
+      if (g.length === 6 && oddOf(g) === 3 && sumOf(g) >= 30 && sumOf(g) <= 34) all.push(String(g));
+    }
+    const seen = new Map<string, number>();
+    const rounds = all.length * 100;
+    for (let i = 0; i < rounds; i++) {
+      const [g] = make({ count: 1, exclude: without(pool), odd: 3, sum: [30, 34] });
+      seen.set(String(g), (seen.get(String(g)) ?? 0) + 1);
+    }
+    expect([...seen.keys()].sort()).toEqual(all.sort());
+    // 기대값 100, 표준편차 약 10
+    for (const c of seen.values()) expect(Math.abs(c - 100)).toBeLessThan(60);
   });
   it('무작위는 번호가 고르게 나온다', () => {
     const f = numberFrequency(Array.from({ length: 9000 }, () => make()).flat());

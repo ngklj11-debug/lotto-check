@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'preact/hooks';
 import type { Pick as SavedPick } from '../core/backup';
-import { generateGames, MAX_INCLUDE, METHODS, RECENT_ROUNDS, type Method } from '../core/generate';
+import { generateGames, MAX_INCLUDE, METHODS, RECENT_ROUNDS, SUM_MAX, SUM_MIN, type Method } from '../core/generate';
 import { ballColor, SLOTS } from '../core/lotto';
 import { numberFrequency } from '../core/stats';
 import { db } from '../data/db';
@@ -17,6 +17,9 @@ export function Pick() {
   const [method, setMethod] = useState<Method>('random');
   const [count, setCount] = useState('5');
   const [marks, setMarks] = useState<ReadonlyMap<number, Mark>>(new Map());
+  const [odd, setOdd] = useState('');
+  const [sumFrom, setSumFrom] = useState('');
+  const [sumTo, setSumTo] = useState('');
   const [games, setGames] = useState<number[][]>([]);
   const [saved, setSaved] = useState<SavedPick[]>([]);
   useEffect(() => {
@@ -39,11 +42,21 @@ export function Pick() {
   const generate = () => {
     const { draws, latestOfficial } = getApp();
     if (!latestOfficial && (method === 'frequent' || method === 'rare')) return toast('당첨번호를 받은 뒤에 쓸 수 있는 방식입니다');
+    const sum: [number, number] = [Number(sumFrom || SUM_MIN), Number(sumTo || SUM_MAX)];
+    if (!sum.every((n) => Number.isInteger(n) && n >= SUM_MIN && n <= SUM_MAX) || sum[0] > sum[1]) return toast(`합계는 ${SUM_MIN}~${SUM_MAX} 사이에서 작은 수부터 입력하세요`);
     const recent = [...draws.values()].filter((d) => !d.manual && d.round > latestOfficial - RECENT_ROUNDS);
-    const made = generateGames({ method, count: Number(count), include: chosen('include'), exclude: chosen('exclude'), recentCounts: numberFrequency(recent.map((d) => d.numbers)) });
+    const made = generateGames({
+      method,
+      count: Number(count),
+      include: chosen('include'),
+      exclude: chosen('exclude'),
+      recentCounts: numberFrequency(recent.map((d) => d.numbers)),
+      odd: odd ? Number(odd) : undefined,
+      sum: sumFrom || sumTo ? sum : undefined,
+    });
     setGames(made);
-    if (!made.length) toast('이 조건으로는 만들 수 없습니다. 포함·제외 번호를 줄이세요');
-    else if (made.length < Number(count)) toast(`이 조건으로는 ${made.length}게임만 만들 수 있습니다`);
+    if (!made.length) toast('조건에 맞는 번호를 만들지 못했습니다. 조건을 넓혀 보세요');
+    else if (made.length < Number(count)) toast(`조건에 맞는 ${made.length}게임만 만들었습니다`);
   };
 
   const save = async () => {
@@ -70,6 +83,30 @@ export function Pick() {
           <h2>게임 수</h2>
           <Segmented label="게임 수" value={count} onChange={setCount} options={['1', '2', '3', '4', '5'].map((n) => [n, n])} />
         </div>
+        <details>
+          <summary>홀짝·합계 조건{(odd || sumFrom || sumTo) && ' (사용 중)'}</summary>
+          <div class="pick-rules">
+            <label class="field">
+              <span>홀짝 비율</span>
+              <select value={odd} onChange={(e) => setOdd(e.currentTarget.value)}>
+                <option value="">상관없음</option>
+                {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={String(n)}>
+                    홀 {n} : 짝 {6 - n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span>합계 최소</span>
+              <input type="number" inputMode="numeric" min={SUM_MIN} max={SUM_MAX} placeholder={String(SUM_MIN)} value={sumFrom} onInput={(e) => setSumFrom(e.currentTarget.value)} />
+            </label>
+            <label class="field">
+              <span>합계 최대</span>
+              <input type="number" inputMode="numeric" min={SUM_MIN} max={SUM_MAX} placeholder={String(SUM_MAX)} value={sumTo} onInput={(e) => setSumTo(e.currentTarget.value)} />
+            </label>
+          </div>
+        </details>
         <details>
           <summary>
             포함·제외할 번호{marks.size > 0 && ` (포함 ${chosen('include').length}, 제외 ${chosen('exclude').length})`}
@@ -100,7 +137,7 @@ export function Pick() {
             이 번호 저장
           </button>
         )}
-        <p class="hint">어떤 방식으로 골라도 당첨 확률은 같습니다. 지난 출현 횟수는 다음 추첨에 영향을 주지 않습니다</p>
+        <p class="hint">어떤 방식과 조건으로 골라도 당첨 확률은 같습니다. 지난 출현 횟수는 다음 추첨에 영향을 주지 않습니다</p>
       </section>
 
       {saved.length > 0 && (

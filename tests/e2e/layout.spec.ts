@@ -24,6 +24,7 @@ for (const [width, height] of [[320, 568], [360, 740], [412, 915], [844, 390], [
     for (const route of ROUTES) {
       await page.goto(`./#/${route}`);
       await page.waitForTimeout(route === 'stats' ? 500 : 100);
+      if (route === 'pick') await page.getByText('홀짝·합계 조건').click();
       const problems = await page.evaluate(() => {
         const out: string[] = [];
         if (document.documentElement.scrollWidth > innerWidth) out.push(`가로 넘침 ${document.documentElement.scrollWidth}`);
