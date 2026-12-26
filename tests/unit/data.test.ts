@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseBackup } from '../../src/core/backup';
 import { toCsv } from '../../src/core/csv';
 import { parseDrawFile } from '../../src/core/draws';
-import { generateGame, generateGames } from '../../src/core/generate';
+import { generateGames, isBalanced, METHODS, POOL_SIZE } from '../../src/core/generate';
 import { drawDate, isValidGame } from '../../src/core/lotto';
 import { bucketize, judgeAll, numberFrequency, summarize } from '../../src/core/stats';
 import { createTicket, type TicketDraft } from '../../src/core/ticket';
@@ -178,25 +178,44 @@ describe('당첨번호 수집 스크립트', () => {
 });
 
 describe('번호 생성', () => {
-  it('항상 유효한 번호 6개를 만든다', () => {
-    for (let i = 0; i < 2000; i++) expect(isValidGame(generateGame()!)).toBe(true);
-  });
-  it('포함과 제외를 지킨다', () => {
-    const exclude = Array.from({ length: 30 }, (_, i) => i + 10);
+  const counts = numberFrequency([...draws.values()].slice(-100).map((d) => d.numbers));
+  const make = (o: Partial<Parameters<typeof generateGames>[0]> = {}) => generateGames({ method: 'random', count: 5, recentCounts: counts, ...o });
+  const without = (keep: number[]) => Array.from({ length: 45 }, (_, i) => i + 1).filter((n) => !keep.includes(n));
+
+  it.each(METHODS.map(([m]) => m))('%s: 유효한 서로 다른 5게임을 만들고 포함·제외를 지킨다', (method) => {
     for (let i = 0; i < 200; i++) {
-      const g = generateGame([3, 7], exclude)!;
-      expect(g).toEqual(expect.arrayContaining([3, 7]));
-      expect(g.some((n) => exclude.includes(n))).toBe(false);
+      const plain = make({ method });
+      expect(plain).toHaveLength(5);
+      expect(plain.every(isValidGame)).toBe(true);
+      expect(new Set(plain.map(String)).size).toBe(5);
+      for (const g of make({ method, include: [3, 44], exclude: [7, 8, 9] })) {
+        expect(g).toEqual(expect.arrayContaining([3, 44]));
+        expect(g.some((n) => [7, 8, 9].includes(n))).toBe(false);
+      }
     }
   });
-  it('조건이 좁으면 가능한 만큼만, 불가능하면 만들지 않는다', () => {
-    const only = (keep: number[]) => Array.from({ length: 45 }, (_, i) => i + 1).filter((n) => !keep.includes(n));
-    expect(generateGames(5, [], only([1, 2, 3, 4, 5, 6]))).toEqual([[1, 2, 3, 4, 5, 6]]);
-    expect(generateGames(5, [], only([1, 2, 3, 4, 5]))).toEqual([]);
-    expect(new Set(generateGames(5).map(String)).size).toBe(5);
+  it('고르게: 홀짝, 크기, 번호대를 섞는다', () => {
+    expect(isBalanced([1, 2, 3, 4, 5, 6])).toBe(false);
+    expect(isBalanced([1, 3, 15, 27, 33, 45])).toBe(false);
+    expect(isBalanced([4, 11, 18, 27, 36, 43])).toBe(true);
+    for (let i = 0; i < 200; i++) expect(make({ method: 'balanced' }).every(isBalanced)).toBe(true);
   });
-  it('번호가 고르게 나온다', () => {
-    const f = numberFrequency(Array.from({ length: 45_000 }, () => generateGame()!));
+  it.each([['frequent', -1], ['rare', 1]] as const)('%s: 후보 20개 밖의 번호를 쓰지 않는다', (method, sign) => {
+    const limit = [...counts].sort((a, b) => sign * (a - b))[POOL_SIZE - 1];
+    for (let i = 0; i < 200; i++) for (const n of make({ method }).flat()) expect(sign * (counts[n - 1] - limit)).toBeLessThanOrEqual(0);
+  });
+  it('안 겹치게: 5게임 30개 번호가 모두 다르고, 모자라면 덜 만든다', () => {
+    expect(new Set(make({ method: 'spread' }).flat()).size).toBe(30);
+    expect(make({ method: 'spread', exclude: without([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) })).toHaveLength(2);
+  });
+  it('조건이 좁으면 가능한 만큼만, 불가능하면 만들지 않는다', () => {
+    expect(make({ exclude: without([1, 2, 3, 4, 5, 6]) })).toEqual([[1, 2, 3, 4, 5, 6]]);
+    expect(make({ exclude: without([1, 2, 3, 4, 5]) })).toEqual([]);
+    expect(make({ method: 'balanced', include: [1, 3, 5, 7, 9] })).toEqual([]);
+    expect(make({ method: 'frequent', recentCounts: undefined })).toEqual([]);
+  });
+  it('무작위는 번호가 고르게 나온다', () => {
+    const f = numberFrequency(Array.from({ length: 9000 }, () => make()).flat());
     // 기대값 6000, 표준편차 약 72. 6배를 넘으면 치우친 것으로 본다
     for (const c of f) expect(Math.abs(c - 6000)).toBeLessThan(432);
   });

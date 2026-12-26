@@ -1,9 +1,11 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'preact/hooks';
 import type { Pick as SavedPick } from '../core/backup';
-import { generateGames, MAX_INCLUDE } from '../core/generate';
+import { generateGames, MAX_INCLUDE, METHODS, RECENT_ROUNDS, type Method } from '../core/generate';
 import { ballColor, SLOTS } from '../core/lotto';
+import { numberFrequency } from '../core/stats';
 import { db } from '../data/db';
+import { getApp } from '../state/app';
 import { confirmDialog, toast } from '../state/feedback';
 import { go } from '../state/route';
 import { prefillManual } from '../ui/DraftEditor';
@@ -12,6 +14,7 @@ import { Page, Segmented } from '../ui/parts';
 type Mark = 'include' | 'exclude';
 
 export function Pick() {
+  const [method, setMethod] = useState<Method>('random');
   const [count, setCount] = useState('5');
   const [marks, setMarks] = useState<ReadonlyMap<number, Mark>>(new Map());
   const [games, setGames] = useState<number[][]>([]);
@@ -34,9 +37,12 @@ export function Pick() {
   };
 
   const generate = () => {
-    const made = generateGames(Number(count), chosen('include'), chosen('exclude'));
+    const { draws, latestOfficial } = getApp();
+    if (!latestOfficial && (method === 'frequent' || method === 'rare')) return toast('당첨번호를 받은 뒤에 쓸 수 있는 방식입니다');
+    const recent = [...draws.values()].filter((d) => !d.manual && d.round > latestOfficial - RECENT_ROUNDS);
+    const made = generateGames({ method, count: Number(count), include: chosen('include'), exclude: chosen('exclude'), recentCounts: numberFrequency(recent.map((d) => d.numbers)) });
     setGames(made);
-    if (!made.length) toast('뽑을 번호가 모자랍니다. 제외한 번호를 줄이세요');
+    if (!made.length) toast('이 조건으로는 만들 수 없습니다. 포함·제외 번호를 줄이세요');
     else if (made.length < Number(count)) toast(`이 조건으로는 ${made.length}게임만 만들 수 있습니다`);
   };
 
@@ -49,6 +55,17 @@ export function Pick() {
   return (
     <Page title="번호 생성" back="#/home">
       <section class="card">
+        <div class="method">
+          <h2 id="method">생성 방식</h2>
+          <div class="chips" role="radiogroup" aria-labelledby="method">
+            {METHODS.map(([m, label]) => (
+              <button key={m} class="chip" role="radio" aria-checked={m === method} onClick={() => setMethod(m)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p class="hint">{METHODS.find(([m]) => m === method)![2]}</p>
+        </div>
         <div class="section-head">
           <h2>게임 수</h2>
           <Segmented label="게임 수" value={count} onChange={setCount} options={['1', '2', '3', '4', '5'].map((n) => [n, n])} />
@@ -83,7 +100,7 @@ export function Pick() {
             이 번호 저장
           </button>
         )}
-        <p class="hint">무작위로 뽑습니다. 어떤 번호를 골라도 당첨 확률은 같습니다</p>
+        <p class="hint">어떤 방식으로 골라도 당첨 확률은 같습니다. 지난 출현 횟수는 다음 추첨에 영향을 주지 않습니다</p>
       </section>
 
       {saved.length > 0 && (

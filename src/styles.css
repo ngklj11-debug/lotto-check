@@ -179,6 +179,15 @@ button {
   color: var(--text);
   font-weight: 600;
 }
+@media (max-width: 899.98px) {
+  .tabs .wide-only {
+    display: none;
+  }
+  .tabs .narrow-current {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
 .count {
   position: absolute;
   top: 6px;
@@ -695,6 +704,17 @@ summary {
 .freq-cell.top strong {
   color: var(--accent);
 }
+.method {
+  display: grid;
+  gap: 12px;
+}
+.method .chips {
+  flex-wrap: wrap;
+}
+.method .chip {
+  flex: 0 0 auto;
+  padding: 0 12px;
+}
 .pick-grid {
   padding: 12px 0;
 }
@@ -781,7 +801,8 @@ summary {
   font-size: 15px;
   white-space: nowrap;
 }
-.chip[aria-pressed='true'] {
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
   background: var(--primary);
   border-color: transparent;
   color: var(--on-primary);

@@ -1,5 +1,5 @@
 import '@fontsource/ibm-plex-mono/latin-500.css';
-import { Archive, ChartNoAxesColumn, House, ScanLine, Settings as Gear } from 'lucide-preact';
+import { Archive, ChartNoAxesColumn, Dices, House, ScanLine, Settings as Gear } from 'lucide-preact';
 import { render } from 'preact';
 import { Box } from './pages/Box';
 import { CameraScan } from './pages/CameraScan';
@@ -20,12 +20,13 @@ import './styles.css';
 
 const TABS = [
   ['home', '홈', House],
+  ['pick', '번호 생성', Dices],
   ['scan', '스캔', ScanLine],
   ['box', '보관함', Archive],
   ['stats', '통계', ChartNoAxesColumn],
   ['settings', '설정', Gear],
 ] as const;
-const PARENT: Record<string, string> = { draws: 'home', pick: 'home', ticket: 'box', '': 'home' };
+const PARENT: Record<string, string> = { draws: 'home', ticket: 'box', '': 'home' };
 
 function Screen({ route: [name, a, b] }: { route: string[] }) {
   if (name === 'scan') return a === 'camera' ? <CameraScan /> : a === 'manual' ? <ManualEntry /> : <Scan />;
@@ -43,13 +44,15 @@ function App() {
   const { updateReady } = usePwa();
   const waiting = useQueue().length;
   const active = PARENT[route[0]] ?? route[0];
+  // 번호 생성은 넓은 화면의 왼쪽 메뉴에만 나온다. 좁은 화면에서는 홈에서 들어가므로 홈을 강조한다
+  const tabClass = (path: string) => (path === 'pick' ? 'wide-only' : path === 'home' && active === 'pick' ? 'narrow-current' : undefined);
   const camera = route[0] === 'scan' && route[1] === 'camera';
   return (
     <>
       {!camera && (
         <nav class="tabs" aria-label="주 메뉴">
           {TABS.map(([path, label, Icon]) => (
-            <a key={path} href={`#/${path}`} aria-current={active === path ? 'page' : undefined}>
+            <a key={path} class={tabClass(path)} href={`#/${path}`} aria-current={active === path ? 'page' : undefined}>
               <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
               <span>{label}</span>
               {path === 'scan' && waiting > 0 && <span class="count">{waiting}</span>}

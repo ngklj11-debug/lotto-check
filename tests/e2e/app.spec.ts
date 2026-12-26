@@ -209,6 +209,34 @@ test('번호를 만들고 저장한 뒤 구매한 복권으로 등록한다', as
   await expect(page.getByTestId('slip').locator('.num')).toHaveText(numbers.map((n) => n.padStart(2, '0')));
 });
 
+test('생성 방식 다섯 가지를 모두 쓸 수 있다', async ({ page }) => {
+  await open(page, 'pick');
+  await expect(page.getByText('당첨 확률은 같습니다')).toBeVisible();
+  for (const name of ['무작위', '고르게', '자주 나온', '적게 나온', '안 겹치게']) {
+    await page.getByRole('radio', { name }).click();
+    const before = await page.getByTestId('made').allTextContents();
+    await page.getByRole('button', { name: /번호 만들기|다시 만들기/ }).click();
+    await expect(page.locator('.made-game')).toHaveCount(5);
+    await expect.poll(() => page.getByTestId('made').allTextContents()).not.toEqual(before);
+  }
+  const last = await page.getByTestId('made').locator('.ball').allTextContents();
+  expect(new Set(last).size).toBe(30);
+});
+
+test('번호 생성은 넓은 화면의 왼쪽 메뉴에 나온다', async ({ page }) => {
+  const menu = page.getByRole('navigation', { name: '주 메뉴' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  await menu.getByRole('link', { name: '번호 생성' }).click();
+  await expect(page.getByRole('heading', { name: '번호 생성', level: 1 })).toBeVisible();
+  await expect(menu.locator('[aria-current]')).toHaveText('번호 생성');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(menu.getByRole('link')).toHaveCount(5);
+  await page.goto('./#/home');
+  await page.getByRole('main').getByRole('link', { name: '번호 생성' }).click();
+  await expect(page.getByRole('heading', { name: '번호 생성', level: 1 })).toBeVisible();
+});
+
 test('1.0.0에서 저장한 기록이 새 버전에서도 남는다', async ({ page }) => {
   await open(page);
   await addManually(page, 1255, [WIN]);
