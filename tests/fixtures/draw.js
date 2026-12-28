@@ -86,3 +86,53 @@ window.shoot = (ticket, { rotate = 0, tilt = 0, blur = 0, dim = 1, shadow = fals
   document.body.replaceChildren(stage);
   return { width: W, height: H };
 };
+
+// 인터넷 구매내역 화면을 흉내 낸다. 숫자 폭이 글자마다 다르고 줄 끝에 하트 단추가 있다
+window.drawPurchase = ({ round, dates, games, width }) => {
+  const c = document.createElement('canvas');
+  const k = width / 1080;
+  c.width = width;
+  c.height = Math.round(1500 * k);
+  const g = c.getContext('2d');
+  g.scale(k, k);
+  g.fillStyle = '#eee';
+  g.fillRect(0, 0, 1080, 1500);
+  g.fillStyle = '#fff';
+  g.fillRect(30, 100, 1020, 1300);
+  const text = (value, x, y, px, weight = 400, color = '#000', align = 'left') => {
+    g.fillStyle = color;
+    g.textAlign = align;
+    g.font = `${weight} ${px}px Web, "Nanum Gothic Coding"`;
+    g.fillText(value, x, y);
+  };
+  text('시험용 구매내역', 30, 62, 30);
+  text(`제 ${round}회`, 540, 220, 36, 400, '#000', 'center');
+  text('발행일', 78, 300, 24, 400, '#666');
+  text(dates.issued, 190, 300, 24);
+  text('추첨일', 78, 332, 24, 400, '#666');
+  text(dates.draw, 190, 332, 24);
+  text('지급기한', 78, 364, 24, 400, '#666');
+  text(dates.deadline, 210, 364, 24);
+  text('00000 00000 00000 00000 00000 00000 *****', 78, 412, 24);
+  g.fillStyle = '#ddd';
+  g.fillRect(78, 446, 924, 2);
+  games.forEach((game, i) => {
+    const y = 520 + i * 70;
+    text(`${'ABCDE'[i]} ${game.label}`, 78, y, 25, 400, '#666');
+    game.numbers.forEach((n, j) => text(String(n).padStart(2, '0'), 250 + j * 107, y, 32));
+    g.strokeStyle = '#333';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(945, y + 8);
+    g.bezierCurveTo(890, y - 26, 930, y - 48, 945, y - 22);
+    g.bezierCurveTo(960, y - 48, 1000, y - 26, 945, y + 8);
+    g.stroke();
+  });
+  g.fillStyle = '#ddd';
+  g.fillRect(78, 1100, 924, 2);
+  text('합계', 78, 1170, 25, 400, '#666');
+  text(`${games.length},000원`, 1000, 1175, 46, 700, '#000', 'right');
+  document.body.replaceChildren(c);
+  c.style.display = 'block';
+  return { width: c.width, height: c.height };
+};

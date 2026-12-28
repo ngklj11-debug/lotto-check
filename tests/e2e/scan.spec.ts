@@ -12,6 +12,7 @@ for (const expected of manifest) {
     await expect(page.getByTestId('round')).toHaveValue(String(expected.round));
     await expect(page.getByTestId('amount')).toHaveValue(String(expected.amount));
     expect(await cellValues(page)).toEqual(expected.games.flatMap((g) => g.numbers));
+    if (expected.name.startsWith('web')) await expect(page.locator('.cell.doubt')).toHaveCount(0);
     const modes = await page.locator('.game select').evaluateAll((els) => els.map((e) => (e as HTMLSelectElement).value));
     expect(modes).toEqual(expected.games.map((g) => g.mode));
   });

@@ -730,5 +730,129 @@
     ]
    }
   ]
+ },
+ {
+  "name": "web-purchase",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     18,
+     24,
+     33,
+     38,
+     41
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     6,
+     9,
+     11,
+     17,
+     21,
+     40
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     11,
+     12,
+     22,
+     34,
+     37,
+     44
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     1,
+     11,
+     14,
+     19,
+     31,
+     42
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     11,
+     26,
+     27,
+     30,
+     35,
+     43
+    ]
+   }
+  ]
+ },
+ {
+  "name": "web-purchase-small",
+  "round": 1255,
+  "amount": 5000,
+  "games": [
+   {
+    "mode": "auto",
+    "numbers": [
+     2,
+     18,
+     24,
+     33,
+     38,
+     41
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     6,
+     9,
+     11,
+     17,
+     21,
+     40
+    ]
+   },
+   {
+    "mode": "semi",
+    "numbers": [
+     11,
+     12,
+     22,
+     34,
+     37,
+     44
+    ]
+   },
+   {
+    "mode": "auto",
+    "numbers": [
+     1,
+     11,
+     14,
+     19,
+     31,
+     42
+    ]
+   },
+   {
+    "mode": "manual",
+    "numbers": [
+     11,
+     26,
+     27,
+     30,
+     35,
+     43
+    ]
+   }
+  ]
  }
 ]

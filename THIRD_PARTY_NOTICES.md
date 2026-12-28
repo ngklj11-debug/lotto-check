@@ -23,7 +23,8 @@
 - ZXing-C++ (zxing-wasm에 포함), Apache-2.0, https://github.com/zxing-cpp/zxing-cpp
 - Tesseract OCR 및 tessdata (tesseract.js-core와 언어 데이터에 포함), Apache-2.0, https://github.com/tesseract-ocr/tesseract
 - IBM Plex Mono, SIL Open Font License 1.1, https://github.com/IBM/plex
-- Nanum Gothic Coding (시험용 이미지에만 사용), SIL Open Font License 1.1
+- Nanum Gothic, Nanum Gothic Coding (시험용 이미지에만 사용), SIL Open Font License 1.1
+- 숫자 판별기(src/scan/digitModel.ts)는 이 저장소에서 직접 학습했다. 학습 그림에는 Fontsource의 공개 글꼴을 썼고 글꼴 자체는 포함하지 않는다
 
 ## preact
 

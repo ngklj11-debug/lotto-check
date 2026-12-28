@@ -1,17 +1,12 @@
 /** OCR 글자 결과에서 회차, 게임 번호, 구매금액을 찾는다. */
 import { isPlausibleRound, isValidNumber, type GameMode } from '../core/lotto';
+import type { Box } from './table';
 import type { DraftGame, ScanDraft } from './types';
 
 export interface OcrWord {
   text: string;
   confidence: number;
   box?: Box;
-}
-export interface Box {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
 }
 export type OcrLine = OcrWord[];
 
@@ -81,13 +76,7 @@ export function parseGameLine(line: OcrLine): DraftGame | null {
     numbers.push(null);
     uncertain.push(true);
   }
-  // 용지의 번호는 작은 수부터 인쇄된다. 순서가 어긋나면 양쪽을 의심한다
-  for (let i = 1; i < 6; i++) {
-    const a = numbers[i - 1];
-    const b = numbers[i];
-    if (a !== null && b !== null && b <= a) uncertain[i - 1] = uncertain[i] = true;
-  }
-  return { mode: modeOf(label), numbers, uncertain };
+  return flagDisorder({ mode: modeOf(label), numbers, uncertain });
 }
 
 function roundFromDate(y: number, m: number, d: number): number | null {
@@ -141,57 +130,40 @@ export function draftScore(draft: ScanDraft): number {
 }
 
 
-
-/** 번호가 인쇄된 표의 위치. columns는 여섯 열의 가운데 x좌표 */
-export interface NumberGrid {
-  columns: number[];
-  cellWidth: number;
-  top: number;
-  bottom: number;
-  digitHeight: number;
+/** 칸 안에 놓인 두 자리 숫자. 순서가 아니라 위치로 찾으므로 앞 칸을 놓쳐도 뒤 번호가 밀리지 않는다 */
+export function wordInCell(lines: OcrLine[], cell: Box): number | null {
+  for (const word of lines.flat()) {
+    if (!word.box || !/^\d{2}$/.test(word.text)) continue;
+    const x = (word.box.x0 + word.box.x1) / 2;
+    const y = (word.box.y0 + word.box.y1) / 2;
+    if (x > cell.x0 && x < cell.x1 && y > cell.y0 && y < cell.y1 && isValidNumber(Number(word.text))) return Number(word.text);
+  }
+  return null;
 }
 
-const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+/** 이 값 이상이면 판별기 결과만으로도 확정한다 */
+const SURE = 0.99;
 
-/** 두 자리 숫자 6개가 깔끔하게 읽힌 줄들로 번호 표의 위치를 추정한다 */
-export function findGrid(lines: OcrLine[]): NumberGrid | null {
-  const rows = lines
-    .filter((line) => parseGameLine(line))
-    .map((line) => line.filter((w) => w.box && /^\d{2}$/.test(w.text)).slice(-6))
-    .filter((words) => words.length === 6)
-    .map((words) => words.map((w) => w.box!));
-  if (!rows.length) return null;
-  const columns = Array.from({ length: 6 }, (_, i) => median(rows.map((r) => (r[i].x0 + r[i].x1) / 2)));
-  const boxes = rows.flat();
-  return {
-    columns,
-    cellWidth: median(boxes.map((b) => b.x1 - b.x0)),
-    top: Math.min(...boxes.map((b) => b.y0)),
-    bottom: Math.max(...boxes.map((b) => b.y1)),
-    digitHeight: median(boxes.map((b) => b.y1 - b.y0)),
-  };
+/** 글자 인식(word), 숫자 판별기(seen), 확대해 다시 읽은 글자(again)를 맞춰 본다. 둘 이상 같아야 확정한다 */
+export function decideCell(word: number | null, seen: { value: number; confidence: number } | null, again?: string): { value: number | null; uncertain: boolean } {
+  const digits = again?.replace(/\D/g, '') ?? '';
+  const third = digits.length === 2 && isValidNumber(Number(digits)) ? Number(digits) : null;
+  if (seen) {
+    const others = [word, third].filter((n) => n !== null);
+    if (others.includes(seen.value)) return { value: seen.value, uncertain: false };
+    if (!others.length) return { value: seen.value, uncertain: seen.confidence < SURE };
+    if (seen.confidence >= SURE) return { value: seen.value, uncertain: true };
+  }
+  return { value: word ?? third ?? seen?.value ?? null, uncertain: word === null || word !== third };
 }
 
-export interface CellReading {
-  text: string;
-  confidence: number;
-}
-
-/** 전체 읽기(first)와 칸별 읽기(cells)를 합친다. 둘이 같으면 확정, 다르면 불확실로 표시한다 */
-export function mergeReadings(first: DraftGame | null, cells: CellReading[], mode: GameMode): DraftGame {
-  const numbers: (number | null)[] = [];
-  const uncertain: boolean[] = [];
-  cells.forEach((cell, i) => {
-    const digits = cell.text.replace(/\D/g, '');
-    const second = digits.length === 2 && isValidNumber(Number(digits)) ? Number(digits) : null;
-    const before = first?.numbers[i] ?? null;
-    numbers.push(second ?? before);
-    uncertain.push(second === null || (before !== second && !(before === null && cell.confidence >= 90)));
-  });
-  for (let i = 1; i < numbers.length; i++) {
-    const a = numbers[i - 1];
-    const b = numbers[i];
+/** 용지의 번호는 작은 수부터 인쇄된다. 순서가 어긋나면 양쪽을 의심한다 */
+export function flagDisorder(game: DraftGame): DraftGame {
+  const uncertain = [...game.uncertain];
+  for (let i = 1; i < game.numbers.length; i++) {
+    const a = game.numbers[i - 1];
+    const b = game.numbers[i];
     if (a !== null && b !== null && b <= a) uncertain[i - 1] = uncertain[i] = true;
   }
-  return { mode: mode === 'unknown' ? (first?.mode ?? 'unknown') : mode, numbers, uncertain };
+  return { ...game, uncertain };
 }

@@ -338,36 +338,3 @@ export function enlarge(src: Gray, scale: number): Gray {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data[y * width + x] = sample(src, Math.min(src.width - 1, x / scale), Math.min(src.height - 1, y / scale), 255);
   return { data, width, height };
 }
-
-/** 번호 표가 있는 세로 띠에서 글자 줄의 위아래 위치를 찾는다. 여섯 열에 모두 잉크가 있는 줄만 센다 */
-export function findRows(src: Gray, columns: number[], cellWidth: number, digitHeight: number): { top: number; bottom: number }[] {
-  const half = Math.round(cellWidth * 0.6);
-  const inked = (y: number) => {
-    let count = 0;
-    for (const cx of columns) {
-      for (let x = Math.max(0, Math.round(cx) - half); x <= Math.min(src.width - 1, Math.round(cx) + half); x++) {
-        if (src.data[y * src.width + x] < 128) {
-          count++;
-          break;
-        }
-      }
-    }
-    return count;
-  };
-  const rows: { top: number; bottom: number }[] = [];
-  let top = -1;
-  let full = false;
-  for (let y = 0; y <= src.height; y++) {
-    const count = y < src.height ? inked(y) : 0;
-    if (count > 0) {
-      if (top < 0) top = y;
-      full ||= count === columns.length;
-    } else if (top >= 0) {
-      const height = y - top;
-      if (full && height > digitHeight * 0.65 && height < digitHeight * 1.6) rows.push({ top, bottom: y });
-      top = -1;
-      full = false;
-    }
-  }
-  return rows;
-}
